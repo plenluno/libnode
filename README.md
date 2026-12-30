@@ -1,7 +1,7 @@
 libnode
 =======
 
-[![Build Status](https://travis-ci.org/plenluno/libnode.png?branch=master)](https://travis-ci.org/plenluno/libnode)
+[![CI](https://github.com/plenluno/libnode/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/plenluno/libnode/actions/workflows/ci.yml)
 
 libnode is a C++ implementation of Node.js.
 

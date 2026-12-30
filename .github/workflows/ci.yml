@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Pinned: CMake 4 (newer images) dropped the CMake 2.8 compatibility
+    # that CMakeLists.txt and the submodules require.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install valgrind
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -qq valgrind
+
+      - name: Build
+        run: |
+          gcc --version
+          mkdir build
+          cd build
+          cmake -DCMAKE_BUILD_TYPE=Release -DLIBNODE_USE_THREAD=ON \
+            -DLIBNODE_BUILD_TEST=ON -DLIBNODE_BUILD_EXT=ON \
+            -DLIBNODE_BUILD_EXAMPLE=ON ..
+          make -j"$(nproc)"
+
+      - name: Test
+        working-directory: build
+        run: gtest/libnode-test
+
+      - name: Test under valgrind
+        working-directory: build
+        run: >
+          valgrind --leak-check=full
+          --errors-for-leak-kinds=definite,indirect --error-exitcode=1
+          gtest/libnode-test

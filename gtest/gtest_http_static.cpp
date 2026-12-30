@@ -88,6 +88,8 @@ TEST(GTestHttpStatic, TestStatic) {
     JsArray::CPtr messages = GTestOnEnd::messages();
     ASSERT_EQ(1, messages->length());
     ASSERT_TRUE(!!messages->getCPtr<String>(0)->length());
+    // the file must have been served, not the 404 fallback
+    ASSERT_FALSE(messages->getCPtr<String>(0)->equals(str("Not Found")));
 
     OnRead::unsetServer();
     clearGTestHttpCommon();
