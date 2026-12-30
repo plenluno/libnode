@@ -37,10 +37,12 @@ jobs:
           make -j"$(nproc)"
 
       - name: Test
-        run: build/gtest/libnode-test
+        working-directory: build
+        run: gtest/libnode-test
 
       - name: Test under valgrind
+        working-directory: build
         run: >
           valgrind --leak-check=full
           --errors-for-leak-kinds=definite,indirect --error-exitcode=1
-          build/gtest/libnode-test
+          gtest/libnode-test
